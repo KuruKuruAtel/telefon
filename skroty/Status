@@ -1,0 +1,6 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Pokazuje baterie, temperature i wolne miejsce
+BAT=$(termux-battery-status | python -c 'import json,sys; d=json.load(sys.stdin); print(str(d["percentage"])+"%, "+str(round(d["temperature"]))+" C")')
+FREE=$(df -h /storage/emulated/0 | awk 'NR==2{print $4}')
+termux-toast "Bateria: $BAT | Wolne: $FREE"
+termux-vibrate -d 100
