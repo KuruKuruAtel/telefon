@@ -1,0 +1,13 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Wlacza zdalne sterowanie: automatyczna aktualizacja repo + zadania od Claude
+{
+PID_FILE=~/.cache/agent.pid
+mkdir -p ~/.cache
+if [ ! -s ~/.config/agent_topic ]; then termux-toast "Brak kanalu agenta - wpisz konfiguracje"; exit 1; fi
+if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then termux-toast "Zdalne sterowanie juz dziala"; exit 0; fi
+termux-wake-lock
+nohup python ~/telefon/agent/agent.py >> ~/.cache/agent.log 2>&1 &
+echo $! > "$PID_FILE"
+termux-toast "Zdalne sterowanie WLACZONE"
+exit 0
+}
