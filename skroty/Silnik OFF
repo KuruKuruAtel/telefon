@@ -1,0 +1,15 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Wylacza wirtualny silnik
+{
+PID=~/.cache/silnik.pid
+if [ -f "$PID" ]; then kill "$(cat "$PID")" 2>/dev/null; rm -f "$PID"; fi
+pkill -f "silnik.py" 2>/dev/null
+# zwolnij wake-lock tylko jesli nie dziala monitor renderu ani agent
+busy=0
+for f in ~/.cache/render_monitor.pid ~/.cache/agent.pid; do
+  [ -f "$f" ] && kill -0 "$(cat "$f")" 2>/dev/null && busy=1
+done
+[ "$busy" -eq 0 ] && termux-wake-unlock
+termux-toast "Silnik WYLACZONY"
+exit 0
+}
