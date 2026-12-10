@@ -1,0 +1,11 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Wylacza zdalne sterowanie
+{
+PID_FILE=~/.cache/agent.pid
+if [ -f "$PID_FILE" ]; then kill "$(cat "$PID_FILE")" 2>/dev/null; rm -f "$PID_FILE"; fi
+M=~/.cache/render_monitor.pid
+if ! { [ -f "$M" ] && kill -0 "$(cat "$M")" 2>/dev/null; }; then termux-wake-unlock; fi
+termux-notification-remove agent
+termux-toast "Zdalne sterowanie WYLACZONE"
+exit 0
+}
