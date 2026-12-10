@@ -110,25 +110,33 @@ def check_stale():
 
 
 def main():
-    since = "1h"
+    # Odpytywanie co 15 s zamiast stalego strumienia - odporne na zmiany sieci (Wi-Fi/LTE).
+    since = "10m"
+    first = True
     while True:
         try:
-            url = f"https://ntfy.sh/{TOPIC}/json?since={since}"
-            with urllib.request.urlopen(url, timeout=90) as resp:
-                for raw in resp:
-                    msg = json.loads(raw)
-                    if msg.get("event") == "message":
-                        since = msg.get("id", since)
-                        try:
-                            data = json.loads(msg.get("message", ""))
-                        except ValueError:
-                            continue
-                        handle(data, fresh=time.time() - msg.get("time", 0) < 180)
-                    check_stale()
+            url = f"https://ntfy.sh/{TOPIC}/json?poll=1&since={since}"
+            with urllib.request.urlopen(url, timeout=30) as resp:
+                body = resp.read().decode("utf-8")
+            for raw in body.splitlines():
+                if not raw.strip():
+                    continue
+                msg = json.loads(raw)
+                if msg.get("event") != "message":
+                    continue
+                since = msg.get("id", since)
+                try:
+                    data = json.loads(msg.get("message", ""))
+                except ValueError:
+                    continue
+                handle(data, fresh=(not first) or time.time() - msg.get("time", 0) < 60)
+            if first and since == "10m":
+                since = str(int(time.time()))
+            first = False
         except Exception as exc:
             print(time.strftime("%H:%M:%S"), "polaczenie:", exc, flush=True)
-            check_stale()
-            time.sleep(15)
+        check_stale()
+        time.sleep(15)
 
 
 if __name__ == "__main__":
