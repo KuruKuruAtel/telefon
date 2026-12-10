@@ -1,0 +1,14 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Wlacza wirtualny silnik (akcelerometr + GPS -> dzwiek -> Bluetooth do auta)
+{
+PID=~/.cache/silnik.pid
+mkdir -p ~/.cache
+if [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; then termux-toast "Silnik juz gra"; exit 0; fi
+command -v pacat >/dev/null || { termux-toast "Brak pulseaudio - odpal najpierw Silnik setup"; exit 1; }
+python -c "import numpy" 2>/dev/null || { termux-toast "Brak numpy - odpal najpierw Silnik setup"; exit 1; }
+termux-wake-lock
+nohup python ~/telefon/silnik/silnik.py --live >> ~/.cache/silnik.log 2>&1 &
+echo $! > "$PID"
+termux-toast "Silnik WLACZONY: $(cat ~/.config/silnik_profil 2>/dev/null || echo rajdowka)"
+exit 0
+}
