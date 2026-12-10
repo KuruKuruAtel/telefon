@@ -1,0 +1,14 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Wlacza monitor renderu z Blendera (powiadomienie z postepem + alarm na koniec)
+{
+PID_FILE=~/.cache/render_monitor.pid
+mkdir -p ~/.cache
+if [ ! -s ~/.config/render_topic ]; then termux-toast "Brak kanalu renderu - wpisz konfiguracje"; exit 1; fi
+if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then termux-toast "Monitor renderu juz dziala"; exit 0; fi
+termux-wake-lock
+nohup python ~/telefon/render/monitor.py >> ~/.cache/render_monitor.log 2>&1 &
+echo $! > "$PID_FILE"
+termux-notification --id render --title "Render Alarm" --content "Czekam na render z Blendera" --ongoing --priority low
+termux-toast "Monitor renderu wlaczony"
+exit 0
+}
