@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Wylacza monitor renderu
+{
+PID_FILE=~/.cache/render_monitor.pid
+if [ -f "$PID_FILE" ]; then kill "$(cat "$PID_FILE")" 2>/dev/null; rm -f "$PID_FILE"; fi
+termux-notification-remove render
+termux-wake-unlock
+termux-toast "Monitor renderu wylaczony"
+exit 0
+}
