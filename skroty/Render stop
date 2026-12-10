@@ -4,7 +4,8 @@
 PID_FILE=~/.cache/render_monitor.pid
 if [ -f "$PID_FILE" ]; then kill "$(cat "$PID_FILE")" 2>/dev/null; rm -f "$PID_FILE"; fi
 termux-notification-remove render
-termux-wake-unlock
+A=~/.cache/agent.pid
+if ! { [ -f "$A" ] && kill -0 "$(cat "$A")" 2>/dev/null; }; then termux-wake-unlock; fi
 termux-toast "Monitor renderu wylaczony"
 exit 0
 }
