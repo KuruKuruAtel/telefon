@@ -1,7 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Pobiera najnowsze skrypty z GitHuba i odswieza przyciski
+# Pobiera najnowsze skrypty z GitHuba i odswieza przyciski (dziala w tle)
+{
 cd ~/telefon && git pull --ff-only || { termux-toast "Blad aktualizacji"; exit 1; }
-mkdir -p ~/.shortcuts
-cp ~/telefon/skroty/* ~/.shortcuts/
-chmod +x ~/.shortcuts/*
+mkdir -p ~/.shortcuts/tasks
+rm -f ~/.shortcuts/tasks/*
+cp ~/telefon/skroty/* ~/.shortcuts/tasks/
+chmod +x ~/.shortcuts/tasks/*
 termux-toast "Skrypty zaktualizowane"
+exit 0
+}
